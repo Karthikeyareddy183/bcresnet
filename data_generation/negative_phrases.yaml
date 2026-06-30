@@ -1,0 +1,72 @@
+# ============================================================================
+# negative_phrases.yaml — curated look-alike phrases for "Hey Tara"
+# `pct` values across categories should sum to 1.0.
+# Edit/extend freely; more distinct phrases = better false-positive suppression.
+# (Cat 5 "Indian-accent near-misses" is realized by the Indian engines —
+#  Sarvam/ElevenLabs — speaking these name phrases; same words, Indian accent.)
+# ============================================================================
+
+categories:
+  - name: cat1_nearmiss_names      # 35% — single-consonant swaps on "Tara"
+    pct: 0.35
+    phrases:
+      - "hey sara"
+      - "hey kara"
+      - "hey cara"
+      - "hey dara"
+      - "hey mara"
+      - "hey zara"
+      - "hey lara"
+      - "hey nara"
+      - "hey bara"
+      - "hey jara"
+      - "hey vara"
+      - "hey tiara"
+      - "hey terra"
+      - "hey tora"
+      - "hey farah"
+
+  - name: cat2_prefix_traps        # 15% — wake-prefix / boundary traps
+    pct: 0.15
+    phrases:
+      - "okay tara"
+      - "hi tara"
+      - "hello tara"
+      - "hey tar"
+      - "hey ta"
+      - "ok tara"
+      - "yeah tara"
+
+  - name: cat3_partials            # 20% — partial phrases / isolated words
+    pct: 0.20
+    phrases:
+      - "tara"
+      - "hey"
+      - "hey you"
+      - "tara please"
+      - "tara are you there"
+      - "hey there"
+      - "where is tara"
+
+  - name: cat4_vowel_swaps         # 15% — vowel / phoneme variants
+    pct: 0.15
+    phrases:
+      - "tera"
+      - "tira"
+      - "tora"
+      - "tura"
+      - "taro"
+      - "tarra"
+      - "tyra"
+      - "teira"
+
+  - name: cat5_indian_nearmiss     # 15% — same near-miss names (Indian-accent via engines)
+    pct: 0.15
+    phrases:
+      - "hey sara"
+      - "hey kara"
+      - "hey tiara"
+      - "hey zara"
+      - "hey mara"
+      - "hey dara"
+      - "hey lara"

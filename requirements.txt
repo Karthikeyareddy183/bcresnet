@@ -1,0 +1,17 @@
+# Core (train + build dataset + eval)
+torch
+torchaudio
+numpy
+soundfile
+scipy
+tqdm
+ai-edge-litert
+
+# Live microphone runtime (pipeline.py)
+sounddevice
+silero-vad
+deepfilternet
+soxr
+
+# Only needed to re-export .tflite from a .pth (pre-release builds):
+#   pip install --pre litert-torch-nightly ai-edge-quantizer-nightly

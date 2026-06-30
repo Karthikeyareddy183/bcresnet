@@ -1,0 +1,80 @@
+# ============================================================================
+# config.yaml — settings for generate_data.py ("Hey Tara" dataset generation)
+#
+# SMOKE TEST FIRST (free, no API keys): start with the local engines.
+#   1. temporarily set target_counts.vits to small numbers (e.g. 5/5/2)
+#   2. run:  python generate_data.py --engines vits
+#   3. inspect data/clips/** and data/metadata/metadata_vits.csv
+#   4. repeat for piper, then restore counts and add the cloud engines.
+# Preview the plan without generating anything:  python generate_data.py --dry-run
+# ============================================================================
+
+# --- inputs (paths relative to repo root) ---
+output_dir: data
+voice_allocation: voice_allocation.csv
+negative_phrases: negative_phrases.yaml
+
+# text spoken for every positive / eval-positive clip
+positive_text: "hey tara"
+
+# ----------------------------------------------------------------------------
+# target_counts — clips per split, per engine.  The KEYS here also decide which
+# engines exist (a no-arg run processes exactly these).  Totals: 200k pos /
+# 200k neg / 20k eval, per generate_data.md §2.
+# ----------------------------------------------------------------------------
+target_counts:
+  sarvam:     {positive: 60000, negative: 60000, eval: 6000}
+  elevenlabs: {positive: 40000, negative: 40000, eval: 4000}
+  piper:      {positive: 50000, negative: 50000, eval: 5000}
+  gemini:     {positive: 30000, negative: 30000, eval: 3000}
+  vits:       {positive: 20000, negative: 20000, eval: 2000}
+
+# ----------------------------------------------------------------------------
+# speeds — 3 buckets per engine via each engine's NATIVE rate param.
+# The value is passed straight to the adapter (no time-stretching).
+#   Sarvam `pace` / ElevenLabs `speed`: higher = FASTER
+#   Piper `length_scale`:               higher = SLOWER  (inverted!)
+#   VITS `speed` kwarg:                 higher = FASTER  (NOTE: verify — some
+#       Coqui versions ignore `speed`; if so, results collapse to one bucket)
+#   Gemini: no numeric rate param -> single "natural" bucket
+# ----------------------------------------------------------------------------
+speeds:
+  sarvam:     {slow: 0.9, normal: 1.0, fast: 1.1}
+  elevenlabs: {slow: 0.9, normal: 1.0, fast: 1.1}
+  piper:      {slow: 1.1, normal: 1.0, fast: 0.9}   # inverted: bigger = slower
+  vits:       {slow: 0.9, normal: 1.0, fast: 1.1}
+  gemini:     {natural: natural}
+
+# ----------------------------------------------------------------------------
+# engines — per-engine adapter settings + request concurrency.
+# concurrency = max simultaneous in-flight requests for that engine's worker.
+# Tune the cloud ones to stay under your account's rate limits.
+# ----------------------------------------------------------------------------
+engines:
+  sarvam:
+    model: "bulbul:v3"
+    target_language_code: "en-IN"
+    concurrency: 3            # enough to keep the pipeline full; the throttle paces actual rate
+    rate_limit_per_min: 60    # pay-as-you-go plan cap. Token bucket holds us at the ceiling, no 429s.
+  elevenlabs:
+    model: "eleven_multilingual_v2"
+    concurrency: 3
+  gemini:
+    model: "gemini-2.5-flash-preview-tts"
+    concurrency: 4
+  piper:
+    model_path: models/piper/en_US-libritts_r-medium.onnx
+    # config_path defaults to model_path + ".json" (present alongside it)
+    concurrency: 8        # local/CPU — raise/lower to match your cores
+  vits:
+    model: "tts_models/en/vctk/vits"   # auto-downloads on first use
+    concurrency: 2        # heavy (torch); keep low
+
+# ----------------------------------------------------------------------------
+# retry — in-run exponential backoff before a clip is parked to failed_*.csv.
+# wait = min(max_backoff_sec, backoff_base_sec * 2^(attempt-1)) + jitter
+# ----------------------------------------------------------------------------
+retry:
+  max_attempts: 5
+  backoff_base_sec: 2
+  max_backoff_sec: 60

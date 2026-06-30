@@ -1,0 +1,15 @@
+# datasets / large data (rebuild with scripts/build_dataset_roly.py)
+hey_tara_dataset*/
+*.wav
+*.flac
+
+# python
+__pycache__/
+*.pyc
+env/
+venv/
+.venv/
+
+# training run outputs
+runs/
+*.log
